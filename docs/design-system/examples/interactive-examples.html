@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoBotZ PM Design System - Interactive Examples</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            primary: '#0B2447',
+                            surface: '#0F172A',
+                            elevated: '#132E57',
+                            accent: '#FDB515',
+                            paper: '#F8FAFC',
+                            gray: '#6B7280'
+                        },
+                        state: {
+                            success: '#10B981',
+                            warn: '#F59E0B',
+                            danger: '#EF4444'
+                        }
+                    },
+                    boxShadow: {
+                        'focus': '0 0 0 3px rgba(253, 181, 21, 0.3)',
+                        'elev-1': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+                        'elev-2': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .focus-ring {
+            @apply focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2;
+        }
+        
+        .button-base {
+            @apply inline-flex items-center justify-center gap-2 font-medium text-sm leading-none rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none whitespace-nowrap;
+        }
+        
+        .button-primary {
+            @apply bg-brand-accent text-brand-primary border-brand-accent hover:bg-opacity-90 hover:shadow-elev-1 active:scale-95;
+        }
+        
+        .button-secondary {
+            @apply bg-transparent text-brand-primary border-brand-elevated hover:bg-brand-elevated hover:shadow-elev-1 active:scale-95;
+        }
+        
+        .button-ghost {
+            @apply bg-transparent text-brand-gray border-transparent hover:bg-brand-gray hover:bg-opacity-10 hover:text-brand-primary active:scale-95;
+        }
+        
+        .button-danger {
+            @apply bg-state-danger text-white border-state-danger hover:bg-opacity-90 hover:shadow-elev-1 active:scale-95;
+        }
+        
+        .button-sm {
+            @apply px-3 py-2 text-xs min-h-9;
+        }
+        
+        .button-md {
+            @apply px-4 py-3 text-sm min-h-11;
+        }
+        
+        .button-lg {
+            @apply px-6 py-4 text-base min-h-13;
+        }
+        
+        .input-base {
+            @apply w-full px-4 py-3 text-sm border rounded-lg transition-colors duration-200 bg-white text-brand-surface placeholder-brand-gray placeholder-opacity-60 font-normal leading-normal focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-brand-accent disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-brand-gray disabled:bg-opacity-5;
+        }
+        
+        .input-default {
+            @apply border-brand-gray border-opacity-30 hover:border-brand-gray hover:border-opacity-50;
+        }
+        
+        .input-error {
+            @apply border-state-danger bg-state-danger bg-opacity-5 focus:ring-state-danger focus:border-state-danger;
+        }
+        
+        .card-base {
+            @apply bg-white border border-brand-gray border-opacity-20 rounded-lg shadow-elev-1;
+        }
+        
+        .modal-overlay {
+            @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50;
+        }
+        
+        .modal-content {
+            @apply bg-white rounded-lg shadow-elev-2 max-w-md w-full max-h-screen overflow-y-auto;
+        }
+        
+        .toast {
+            @apply fixed top-4 right-4 max-w-sm w-full bg-white border rounded-lg shadow-elev-2 p-4 z-50 transform transition-transform duration-300;
+        }
+        
+        .toast-success {
+            @apply border-state-success bg-state-success bg-opacity-5;
+        }
+        
+        .toast-error {
+            @apply border-state-danger bg-state-danger bg-opacity-5;
+        }
+        
+        .toast-warn {
+            @apply border-state-warn bg-state-warn bg-opacity-5;
+        }
+    </style>
+</head>
+<body class="bg-brand-paper min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-12 text-center">
+            <h1 class="text-4xl font-bold text-brand-primary mb-4">AutoBotZ PM Design System</h1>
+            <p class="text-brand-gray text-lg">Interactive Component Examples</p>
+        </header>
+
+        <!-- Button Examples -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-brand-primary mb-6">Button Components</h2>
+            
+            <div class="card-base p-6 mb-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Button Variants</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button class="button-base button-primary button-md">Primary Button</button>
+                    <button class="button-base button-secondary button-md">Secondary Button</button>
+                    <button class="button-base button-ghost button-md">Ghost Button</button>
+                    <button class="button-base button-danger button-md">Danger Button</button>
+                </div>
+            </div>
+
+            <div class="card-base p-6 mb-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Button Sizes</h3>
+                <div class="flex flex-wrap items-center gap-4">
+                    <button class="button-base button-primary button-sm">Small</button>
+                    <button class="button-base button-primary button-md">Medium</button>
+                    <button class="button-base button-primary button-lg">Large</button>
+                </div>
+            </div>
+
+            <div class="card-base p-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Button States</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button class="button-base button-primary button-md">Normal</button>
+                    <button class="button-base button-primary button-md" disabled>Disabled</button>
+                    <button class="button-base button-primary button-md" id="loading-btn">
+                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Loading...
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Input Examples -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-brand-primary mb-6">Input Components</h2>
+            
+            <div class="card-base p-6 mb-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Input States</h3>
+                <div class="space-y-4 max-w-md">
+                    <div>
+                        <label class="block text-sm font-medium text-brand-primary mb-2">Default Input</label>
+                        <input type="text" class="input-base input-default" placeholder="Enter text...">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-brand-primary mb-2">Focused Input</label>
+                        <input type="text" class="input-base input-default" placeholder="Click to focus" value="Focused state">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-state-danger mb-2">Error Input</label>
+                        <input type="text" class="input-base input-error" placeholder="Error state" value="Invalid input">
+                        <p class="text-sm text-state-danger mt-2">This field is required</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-brand-gray mb-2">Disabled Input</label>
+                        <input type="text" class="input-base input-default" placeholder="Disabled" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-base p-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Password Input with Toggle</h3>
+                <div class="max-w-md">
+                    <label class="block text-sm font-medium text-brand-primary mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="password-input" class="input-base input-default pr-10" placeholder="Enter password">
+                        <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" onclick="togglePassword()">
+                            <svg id="eye-icon" class="h-4 w-4 text-brand-gray" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal Example -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-brand-primary mb-6">Modal Component</h2>
+            
+            <div class="card-base p-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Modal Dialog</h3>
+                <button class="button-base button-primary button-md" onclick="openModal()">Open Modal</button>
+                
+                <!-- Modal -->
+                <div id="modal" class="modal-overlay hidden" onclick="closeModal(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-brand-gray border-opacity-20">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold text-brand-primary">Confirm Action</h3>
+                                <button class="text-brand-gray hover:text-brand-primary" onclick="closeModal()">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-brand-gray mb-6">Are you sure you want to perform this action? This cannot be undone.</p>
+                            <div class="flex gap-3 justify-end">
+                                <button class="button-base button-secondary button-md" onclick="closeModal()">Cancel</button>
+                                <button class="button-base button-danger button-md" onclick="confirmAction()">Confirm</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast Examples -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibent text-brand-primary mb-6">Toast Notifications</h2>
+            
+            <div class="card-base p-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Toast Messages</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button class="button-base button-primary button-md" onclick="showToast('success')">Success Toast</button>
+                    <button class="button-base button-secondary button-md" onclick="showToast('error')">Error Toast</button>
+                    <button class="button-base button-ghost button-md" onclick="showToast('warn')">Warning Toast</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Form Example -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-brand-primary mb-6">Form Example</h2>
+            
+            <div class="card-base p-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Contact Form</h3>
+                <form class="max-w-md space-y-4" onsubmit="handleFormSubmit(event)">
+                    <div>
+                        <label class="block text-sm font-medium text-brand-primary mb-2">Full Name</label>
+                        <input type="text" name="name" class="input-base input-default" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-brand-primary mb-2">Email Address</label>
+                        <input type="email" name="email" class="input-base input-default" placeholder="you@company.com" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-brand-primary mb-2">Message</label>
+                        <textarea name="message" rows="4" class="input-base input-default resize-none" placeholder="Tell us how we can help..." required></textarea>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button type="button" class="button-base button-secondary button-md">Cancel</button>
+                        <button type="submit" class="button-base button-primary button-md">Send Message</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Accessibility Features -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold text-brand-primary mb-6">Accessibility Features</h2>
+            
+            <div class="card-base p-6 mb-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Keyboard Navigation</h3>
+                <p class="text-brand-gray mb-4">Try navigating this page using only your keyboard:</p>
+                <ul class="text-sm text-brand-gray space-y-1">
+                    <li><kbd class="px-2 py-1 bg-brand-gray bg-opacity-10 rounded">Tab</kbd> - Move to next focusable element</li>
+                    <li><kbd class="px-2 py-1 bg-brand-gray bg-opacity-10 rounded">Shift + Tab</kbd> - Move to previous focusable element</li>
+                    <li><kbd class="px-2 py-1 bg-brand-gray bg-opacity-10 rounded">Enter</kbd> or <kbd class="px-2 py-1 bg-brand-gray bg-opacity-10 rounded">Space</kbd> - Activate buttons</li>
+                    <li><kbd class="px-2 py-1 bg-brand-gray bg-opacity-10 rounded">Escape</kbd> - Close modals</li>
+                </ul>
+            </div>
+
+            <div class="card-base p-6">
+                <h3 class="text-lg font-medium text-brand-primary mb-4">Screen Reader Support</h3>
+                <p class="text-brand-gray mb-4">All components include proper ARIA labels and semantic HTML:</p>
+                <div class="space-y-4">
+                    <button class="button-base button-primary button-md" aria-label="Save document">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                    </button>
+                    <p class="text-sm text-brand-gray">Icon-only button with aria-label</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Password toggle functionality
+        function togglePassword() {
+            const input = document.getElementById('password-input');
+            const icon = document.getElementById('eye-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                `;
+            } else {
+                input.type = 'password';
+                icon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                `;
+            }
+        }
+
+        // Modal functionality
+        function openModal() {
+            document.getElementById('modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // Focus trap
+            const modal = document.getElementById('modal');
+            const focusableElements = modal.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+            
+            firstElement.focus();
+            
+            modal.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    if (e.shiftKey) {
+                        if (document.activeElement === firstElement) {
+                            e.preventDefault();
+                            lastElement.focus();
+                        }
+                    } else {
+                        if (document.activeElement === lastElement) {
+                            e.preventDefault();
+                            firstElement.focus();
+                        }
+                    }
+                } else if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            
+            document.getElementById('modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function confirmAction() {
+            showToast('success', 'Action completed successfully!');
+            closeModal();
+        }
+
+        // Toast functionality
+        function showToast(type, message) {
+            const messages = {
+                success: message || 'Operation completed successfully!',
+                error: message || 'An error occurred. Please try again.',
+                warn: message || 'Please review your input and try again.'
+            };
+
+            const icons = {
+                success: `<svg class="w-5 h-5 text-state-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>`,
+                error: `<svg class="w-5 h-5 text-state-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>`,
+                warn: `<svg class="w-5 h-5 text-state-warn" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>`
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type} translate-x-full`;
+            toast.innerHTML = `
+                <div class="flex items-start gap-3">
+                    ${icons[type]}
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-brand-primary">${messages[type]}</p>
+                    </div>
+                    <button class="text-brand-gray hover:text-brand-primary" onclick="this.parentElement.parentElement.remove()">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        // Form submission
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+            
+            console.log('Form submitted:', data);
+            showToast('success', 'Message sent successfully!');
+            
+            // Reset form
+            event.target.reset();
+        }
+
+        // Keyboard navigation enhancement
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('modal');
+                if (!modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            }
+        });
+
+        // Focus visible enhancement
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                document.body.classList.add('keyboard-navigation');
+            }
+        });
+
+        document.addEventListener('mousedown', function() {
+            document.body.classList.remove('keyboard-navigation');
+        });
+    </script>
+</body>
+</html>

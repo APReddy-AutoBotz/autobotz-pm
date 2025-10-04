@@ -1,0 +1,3 @@
+@echo off
+echo Building AutoBotZ PM...
+pnpm run build

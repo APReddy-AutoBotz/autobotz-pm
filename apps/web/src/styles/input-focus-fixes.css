@@ -1,0 +1,463 @@
+/**
+ * Input Focus Fixes CSS
+ * 
+ * Comprehensive CSS fixes to prevent input focus loss and ensure
+ * proper focus behavior across all browsers and devices.
+ */
+
+/* ===== CORE INPUT FOCUS FIXES ===== */
+
+/* Prevent any CSS transitions or animations from interfering with focus */
+input, textarea, select {
+  /* Ensure inputs maintain their state during focus changes */
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+  
+  /* Prevent any layout shifts that could cause focus loss */
+  box-sizing: border-box !important;
+  
+  /* Ensure proper text rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  
+  /* Prevent zoom on iOS devices */
+  font-size: max(16px, 1rem) !important;
+  
+  /* Ensure proper cursor behavior */
+  cursor: text;
+  
+  /* Prevent any transforms that might interfere with focus */
+  transform: none !important;
+  
+  /* Ensure proper positioning */
+  position: relative;
+  
+  /* Prevent any filters that might cause rendering issues */
+  filter: none !important;
+  
+  /* Ensure proper z-index for focus */
+  z-index: auto;
+}
+
+/* Enhanced focus styles that don't interfere with input behavior */
+input:focus, textarea:focus, select:focus {
+  /* Remove any default browser focus styles that might cause issues */
+  outline: none !important;
+  
+  /* Prevent any box-shadow animations that might cause re-renders */
+  box-shadow: 0 0 0 2px var(--brand-accent-alpha-50) !important;
+  
+  /* Ensure focus ring doesn't cause layout shifts */
+  outline-offset: 0 !important;
+  
+  /* Prevent any border changes that might cause layout shifts */
+  border-color: var(--brand.accent) !important;
+  
+  /* Ensure proper z-index during focus */
+  z-index: 1;
+  
+  /* Prevent any transforms during focus */
+  transform: none !important;
+  
+  /* Ensure focus state is immediately visible */
+  transition: none !important;
+}
+
+/* Prevent focus loss during hover states */
+input:hover, textarea:hover, select:hover {
+  /* Ensure hover doesn't interfere with focus */
+  transform: none !important;
+  
+  /* Prevent any transitions that might cause re-renders */
+  transition: none !important;
+}
+
+/* Special handling for inputs with icons or buttons inside */
+.input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-container input {
+  /* Ensure input takes full width without causing layout shifts */
+  width: 100% !important;
+  flex: 1;
+  
+  /* Prevent any margin/padding changes that could cause focus loss */
+  margin: 0 !important;
+}
+
+.input-container .input-icon,
+.input-container .input-button {
+  /* Ensure icons/buttons don't interfere with input focus */
+  pointer-events: auto;
+  position: absolute;
+  z-index: 2;
+  
+  /* Prevent any hover effects that might cause re-renders */
+  transition: none !important;
+  transform: none !important;
+}
+
+/* ===== STABLE FOCUS INPUT SPECIFIC STYLES ===== */
+
+/* Enhanced styles for StableFocusInput components */
+.stable-focus-input,
+.stable-focus-textarea {
+  /* Ensure stable rendering during focus changes */
+  will-change: auto !important;
+  
+  /* Prevent any CSS properties that might cause re-renders */
+  contain: layout style !important;
+  
+  /* Ensure proper isolation */
+  isolation: isolate;
+  
+  /* Prevent any backdrop filters that might cause issues */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Focus state for stable inputs */
+.stable-focus-input:focus,
+.stable-focus-textarea:focus {
+  /* Ensure focus is immediately applied without transitions */
+  transition: none !important;
+  animation: none !important;
+  
+  /* Prevent any transform effects during focus */
+  transform: none !important;
+  
+  /* Ensure proper focus visibility */
+  box-shadow: 0 0 0 2px var(--brand-accent-alpha-50) !important;
+  border-color: var(--brand.accent) !important;
+}
+
+/* ===== PREMIUM INPUT ENHANCEMENTS ===== */
+
+/* Enhanced premium input styles that don't interfere with focus */
+.premium-input {
+  /* Base styles that prevent focus issues */
+  background: rgb(var(--brand-paper) / 0.95) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 12px !important;
+  padding: 16px 20px !important;
+  font-size: max(16px, 1rem) !important;
+  font-weight: 400 !important;
+  width: 100% !important;
+  
+  /* Prevent any transitions that might cause focus loss */
+  transition: none !important;
+  
+  /* Ensure proper text rendering */
+  color: var(--brand.primary) !important;
+  
+  /* Prevent any backdrop effects that might cause issues */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  
+  /* Ensure proper positioning */
+  position: relative !important;
+  z-index: auto !important;
+}
+
+.premium-input:focus {
+  /* Enhanced focus state without transitions */
+  border-color: var(--brand.accent) !important;
+  box-shadow: 0 0 0 4px var(--brand-accent-alpha-10) !important;
+  
+  /* Prevent any transform effects */
+  transform: none !important;
+  
+  /* Ensure immediate focus application */
+  transition: none !important;
+  animation: none !important;
+}
+
+.premium-input::placeholder {
+  color: rgba(107, 114, 128, 0.7) !important;
+  font-weight: 400 !important;
+  
+  /* Ensure placeholder doesn't interfere with focus */
+  transition: none !important;
+}
+
+/* ===== BROWSER-SPECIFIC FIXES ===== */
+
+/* Chrome/Webkit specific fixes */
+@supports (-webkit-appearance: none) {
+  input, textarea, select {
+    -webkit-appearance: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    
+    /* Prevent webkit from interfering with focus */
+    -webkit-user-modify: read-write-plaintext-only;
+  }
+  
+  input:focus, textarea:focus, select:focus {
+    -webkit-tap-highlight-color: rgba(59, 130, 246, 0.2) !important;
+  }
+}
+
+/* Firefox specific fixes */
+@-moz-document url-prefix() {
+  input, textarea, select {
+    -moz-appearance: none !important;
+    
+    /* Prevent Firefox from adding its own focus styles */
+    -moz-user-select: text !important;
+  }
+  
+  input:focus, textarea:focus, select:focus {
+    /* Ensure Firefox doesn't add conflicting focus styles */
+    -moz-outline: none !important;
+  }
+}
+
+/* Safari specific fixes */
+@supports (-webkit-touch-callout: none) {
+  input, textarea, select {
+    /* Prevent Safari zoom on focus */
+    font-size: max(16px, 1rem) !important;
+    
+    /* Prevent Safari from adding rounded corners */
+    -webkit-border-radius: 0 !important;
+    border-radius: 12px !important;
+    
+    /* Prevent Safari touch callouts */
+    -webkit-touch-callout: none !important;
+  }
+}
+
+/* Edge specific fixes */
+@supports (-ms-ime-align: auto) {
+  input, textarea, select {
+    -ms-ime-align: auto !important;
+    
+    /* Prevent Edge from adding its own styles */
+    -ms-user-select: text !important;
+  }
+}
+
+/* ===== MOBILE DEVICE FIXES ===== */
+
+/* iOS specific fixes */
+@supports (-webkit-touch-callout: none) and (max-device-width: 768px) {
+  input, textarea, select {
+    /* Prevent iOS zoom on focus */
+    font-size: 16px !important;
+    
+    /* Prevent iOS from styling inputs */
+    -webkit-appearance: none !important;
+    -webkit-border-radius: 0 !important;
+    border-radius: 12px !important;
+    
+    /* Prevent iOS touch behaviors that might interfere */
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: text !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  
+  input:focus, textarea:focus, select:focus {
+    /* Ensure iOS doesn't interfere with focus */
+    -webkit-tap-highlight-color: rgba(59, 130, 246, 0.2) !important;
+    
+    /* Prevent iOS from adding its own focus effects */
+    -webkit-appearance: none !important;
+  }
+}
+
+/* Android specific fixes */
+@media screen and (-webkit-min-device-pixel-ratio: 0) and (max-device-width: 768px) {
+  input, textarea, select {
+    /* Prevent Android from styling inputs */
+    -webkit-appearance: none !important;
+    
+    /* Ensure proper touch behavior */
+    touch-action: manipulation !important;
+  }
+}
+
+/* ===== ACCESSIBILITY FIXES ===== */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  input:focus, textarea:focus, select:focus {
+    /* Ensure focus is visible in high contrast mode */
+    outline: 3px solid currentColor !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  input, textarea, select {
+    /* Remove all animations and transitions */
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  
+  input:focus, textarea:focus, select:focus {
+    /* Ensure focus changes are immediate */
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ===== FORM CONTAINER FIXES ===== */
+
+/* Ensure form containers don't interfere with input focus */
+form {
+  /* Prevent form from causing layout shifts */
+  contain: layout !important;
+  
+  /* Ensure proper isolation */
+  isolation: isolate;
+}
+
+.form-group,
+.input-group,
+.field-container {
+  /* Prevent containers from interfering with focus */
+  position: relative;
+  
+  /* Ensure proper stacking context */
+  z-index: auto;
+  
+  /* Prevent any transforms that might affect children */
+  transform: none !important;
+  
+  /* Prevent any filters that might cause rendering issues */
+  filter: none !important;
+}
+
+/* ===== LABEL AND PLACEHOLDER FIXES ===== */
+
+/* Ensure labels don't interfere with input focus */
+label {
+  /* Prevent labels from capturing focus events */
+  pointer-events: none;
+  
+  /* Ensure proper positioning */
+  position: relative;
+  z-index: auto;
+  
+  /* Prevent any transforms */
+  transform: none !important;
+}
+
+label[for] {
+  /* Allow labels with 'for' attribute to be clickable */
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Floating label fixes */
+.floating-label {
+  /* Ensure floating labels don't interfere with input focus */
+  pointer-events: none !important;
+  
+  /* Prevent any transitions that might cause issues */
+  transition: none !important;
+  transform: none !important;
+  
+  /* Ensure proper positioning */
+  position: absolute;
+  z-index: 1;
+}
+
+/* ===== DARK MODE FIXES ===== */
+
+@media (prefers-color-scheme: dark) {
+  .premium-input {
+    background: rgba(31, 41, 55, 0.95) !important;
+    color: var(--brand.paper) !important;
+    border-color: rgba(75, 85, 99, 0.3) !important;
+  }
+  
+  .premium-input:focus {
+    border-color: var(--brand.accent) !important;
+    box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.1) !important;
+  }
+  
+  .premium-input::placeholder {
+    color: rgba(156, 163, 175, 0.7) !important;
+  }
+}
+
+
+
+/* These styles help identify focus issues during development */
+[data-stable-focus="true"] {
+  /* Add a subtle indicator for stable focus inputs */
+  position: relative;
+}
+
+[data-stable-focus="true"]::before {
+  /* Development indicator - remove in production */
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border: 1px dashed rgba(34, 197, 94, 0.3);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  
+  /* Only show in development */
+  display: var(--show-debug-indicators, none);
+}
+
+
+[data-stable-focus="true"]:focus::after {
+  content: '🎯';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  font-size: 12px;
+  background: rgba(34, 197, 94, 0.9);
+  color: white;
+  padding: 2px 4px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1000;
+  
+  /* Only show in development */
+  display: var(--show-debug-indicators, none);
+}
+
+/* ===== PERFORMANCE OPTIMIZATIONS ===== */
+
+/* Use CSS containment to improve performance */
+.input-container,
+.form-group,
+.field-container {
+  contain: layout style !important;
+}
+
+/* Optimize rendering for inputs */
+input, textarea, select {
+  /* Hint to browser about what will change */
+  will-change: auto !important;
+  
+  /* Use GPU acceleration only when needed */
+  transform: translateZ(0);
+  
+  /* Optimize text rendering */
+  text-rendering: optimizeSpeed;
+}
+
+/* Remove GPU acceleration during focus to prevent issues */
+input:focus, textarea:focus, select:focus {
+  transform: none !important;
+  will-change: auto !important;
+}

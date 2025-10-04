@@ -1,0 +1,23 @@
+{
+  "name": "@autobotz-pm/types",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist node_modules",
+    "generate:prisma": "tsx scripts/generate-prisma-types.ts",
+    "generate:openapi": "tsx scripts/generate-openapi-types.ts",
+    "generate": "npm run generate:prisma && npm run generate:openapi",
+    "test:types": "tsx scripts/test-types.ts"
+  },
+  "dependencies": {
+    "zod": "^3.21.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.4.5",
+    "tsx": "^3.12.7"
+  }
+}

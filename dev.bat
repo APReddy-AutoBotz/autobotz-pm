@@ -1,0 +1,3 @@
+@echo off
+echo Starting AutoBotZ PM Development Servers...
+pnpm run dev

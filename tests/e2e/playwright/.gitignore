@@ -1,0 +1,20 @@
+# Playwright test results and artifacts
+test-results/
+playwright-report/
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# Trace files
+trace.zip
+*.trace
+
+# Test databases
+*.db
+*.db-journal
+
+# Temporary files
+*.tmp
+*.temp

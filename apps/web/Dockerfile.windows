@@ -1,0 +1,41 @@
+# Windows-optimized Dockerfile for Web development
+FROM node:18-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies for Windows compatibility
+RUN apk add --no-cache \
+    curl \
+    git \
+    && rm -rf /var/cache/apk/*
+
+# Install pnpm globally
+RUN npm install -g pnpm@8.15.6
+
+# Copy package files
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json ./apps/web/
+COPY packages/*/package.json ./packages/*/
+
+# Install dependencies with Windows-specific optimizations
+RUN pnpm install --frozen-lockfile --prefer-offline
+
+# Copy source code
+COPY . .
+
+# Set environment variables for Windows compatibility
+ENV NODE_ENV=development
+ENV VITE_FORCE_COLOR=1
+ENV CHOKIDAR_USEPOLLING=false
+ENV WATCHPACK_POLLING=false
+
+# Expose port
+EXPOSE 5179
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:5179 || exit 1
+
+# Start command with Windows-friendly Vite options
+CMD ["pnpm", "run", "dev:web"]

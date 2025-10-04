@@ -1,0 +1,1 @@
+// Test file\nexport class Test {}\n

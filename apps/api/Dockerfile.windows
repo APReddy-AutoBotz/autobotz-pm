@@ -1,0 +1,46 @@
+# Windows-optimized Dockerfile for API development
+FROM node:18-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies for Windows compatibility
+RUN apk add --no-cache \
+    curl \
+    git \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/cache/apk/*
+
+# Install pnpm globally
+RUN npm install -g pnpm@8.15.6
+
+# Copy package files
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/
+COPY packages/*/package.json ./packages/*/
+
+# Install dependencies with Windows-specific optimizations
+RUN pnpm install --frozen-lockfile --prefer-offline
+
+# Copy source code
+COPY . .
+
+# Set environment variables for Windows compatibility
+ENV NODE_ENV=development
+ENV FORCE_COLOR=1
+ENV NODE_OPTIONS="--max-old-space-size=2048"
+
+# Create data directories
+RUN mkdir -p /app/data/storage /app/data/uploads /app/data/exports
+
+# Expose port
+EXPOSE 3002
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:3002/health || exit 1
+
+# Start command with Windows-friendly options
+CMD ["pnpm", "run", "dev:api"]

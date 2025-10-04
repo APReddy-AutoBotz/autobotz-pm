@@ -1,0 +1,474 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users               User[]
+  projects            Project[]
+  auditLogs           AuditLog[]
+  apiTokens           ApiToken[]
+  customFields        CustomField[]
+  savedViews          SavedView[]
+  documents           Document[]
+  documentTemplates   DocumentTemplate[]
+  meetingTranscripts  MeetingTranscript[]
+  webhooks            Webhook[]
+  integrations        Integration[]
+  complianceTemplates ComplianceTemplate[]
+
+  @@map("organizations")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("MEMBER") // ADMIN, MEMBER, VIEWER
+  orgId        String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  organization        Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  assignedTasks       Task[]
+  comments            Comment[]
+  auditLogs           AuditLog[]
+  savedViews          SavedView[]
+  documents           Document[]
+  documentTemplates   DocumentTemplate[]
+  documentVersions    DocumentVersion[]
+  meetingTranscripts  MeetingTranscript[]
+  documentPermissions DocumentPermission[]
+  grantedPermissions  DocumentPermission[] @relation("GrantedPermissions")
+  documentAccessLogs  DocumentAccessLog[]
+  documentApprovals   DocumentApproval[]   @relation("DocumentApprovals")
+
+  @@map("users")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  orgId       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  boards       Board[]
+  documents    Document[]
+
+  @@map("projects")
+}
+
+model Board {
+  id         String   @id @default(cuid())
+  name       String
+  type       String   @default("KANBAN") // KANBAN, LIST, PROCESS_FLOW, TIMELINE, SWIMLANES
+  projectId  String
+  viewConfig String? // JSON string containing BoardViewConfig
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project        Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  lists          List[]
+  processMetrics ProcessMetrics[]
+
+  @@map("boards")
+}
+
+model List {
+  id        String   @id @default(cuid())
+  name      String
+  position  Int
+  boardId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  board Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@map("lists")
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  status      String    @default("TODO") // TODO, IN_PROGRESS, DONE, BLOCKED
+  priority    String    @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  dueDate     DateTime?
+  assigneeId  String?
+  listId      String
+  parentId    String? // For subtasks
+  position    Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  list           List             @relation(fields: [listId], references: [id], onDelete: Cascade)
+  assignee       User?            @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  parent         Task?            @relation("TaskSubtasks", fields: [parentId], references: [id], onDelete: Cascade)
+  subtasks       Task[]           @relation("TaskSubtasks")
+  comments       Comment[]
+  attachments    Attachment[]
+  customValues   CustomValue[]
+  documents      Document[]       @relation("DocumentTasks")
+  processMetrics ProcessMetrics[]
+
+  @@map("tasks")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  taskId    String
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  filename     String
+  originalName String
+  filepath     String
+  mimetype     String
+  size         Int
+  taskId       String?
+  uploadedBy   String
+  description  String?
+  createdAt    DateTime @default(now())
+
+  task Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("attachments")
+}
+
+model CustomField {
+  id    String @id @default(cuid())
+  name  String
+  type  String // TEXT, NUMBER, DATE, SELECT, MULTI_SELECT
+  orgId String
+
+  organization Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  values       CustomValue[]
+
+  @@map("custom_fields")
+}
+
+model CustomValue {
+  id      String @id @default(cuid())
+  value   String
+  fieldId String
+  taskId  String
+
+  field CustomField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  task  Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([fieldId, taskId])
+  @@map("custom_values")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entityType String
+  entityId   String
+  changes    String? // JSON string
+  userId     String
+  orgId      String
+  createdAt  DateTime @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("audit_logs")
+}
+
+model ApiToken {
+  id          String    @id @default(cuid())
+  name        String
+  token       String    @unique
+  permissions String // JSON string
+  orgId       String
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime?
+  lastUsed    DateTime?
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("api_tokens")
+}
+
+model SavedView {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  filters     String // JSON string containing filter criteria
+  isShared    Boolean  @default(false)
+  createdBy   String
+  orgId       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator      User         @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("saved_views")
+}
+
+model Document {
+  id               String   @id @default(cuid())
+  title            String
+  type             String // PDD, BRD, PRD, SRS, FRD, TRD
+  content          String // JSON string with rich content and sections
+  status           String   @default("DRAFT") // DRAFT, REVIEW, APPROVED, PUBLISHED, ARCHIVED
+  templateId       String?
+  projectId        String?
+  authorId         String
+  orgId            String
+  version          Int      @default(1)
+  // Security fields
+  securityLevel    String   @default("INTERNAL") // PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED
+  isEncrypted      Boolean  @default(false)
+  encryptionKey    String? // Encrypted key for document encryption
+  watermark        String? // Watermark text for confidential documents
+  accessLevel      String   @default("ORGANIZATION") // ORGANIZATION, PROJECT, AUTHOR_ONLY, CUSTOM
+  // Compliance fields
+  retentionPolicy  String? // JSON string with retention rules
+  complianceFlags  String? // JSON string with compliance requirements (SOX, GDPR, HIPAA)
+  approvalRequired Boolean  @default(false)
+  digitalSignature String? // Digital signature hash
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  template           DocumentTemplate?    @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  project            Project?             @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  author             User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  organization       Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  versions           DocumentVersion[]
+  tasks              Task[]               @relation("DocumentTasks")
+  meetingTranscripts MeetingTranscript[]
+  permissions        DocumentPermission[]
+  accessLogs         DocumentAccessLog[]
+  approvals          DocumentApproval[]
+
+  @@map("documents")
+}
+
+model DocumentTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  type      String // PDD, BRD, PRD, SRS, FRD, TRD
+  structure String // JSON string with template structure and sections
+  styling   String // JSON string with colors, fonts, branding
+  orgId     String
+  isDefault Boolean  @default(false)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  creator      User         @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  documents    Document[]
+
+  @@map("document_templates")
+}
+
+model DocumentVersion {
+  id         String   @id @default(cuid())
+  documentId String
+  version    Int
+  content    String // JSON string
+  changes    String? // Summary of changes
+  createdBy  String
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, version])
+  @@map("document_versions")
+}
+
+model MeetingTranscript {
+  id            String   @id @default(cuid())
+  filename      String
+  content       String // Raw transcript content
+  extractedData String // JSON string with parsed stakeholders, requirements, decisions
+  documentId    String?
+  uploadedBy    String
+  orgId         String
+  createdAt     DateTime @default(now())
+
+  document     Document?    @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  uploader     User         @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("meeting_transcripts")
+}
+
+model ProcessMetrics {
+  id        String   @id @default(cuid())
+  boardId   String
+  taskId    String?
+  metric    String // cycle_time, lead_time, throughput, bottleneck_score
+  value     Float
+  period    String // daily, weekly, monthly
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  task  Task? @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, metric, period, date], name: "boardId_metric_period_date")
+  @@map("process_metrics")
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  url       String
+  events    String // JSON string with array of webhook events
+  secret    String
+  active    Boolean  @default(true)
+  orgId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  deliveries   WebhookDelivery[]
+
+  @@map("webhooks")
+}
+
+model WebhookDelivery {
+  id           String   @id @default(cuid())
+  webhookId    String
+  eventType    String
+  payload      String // JSON string
+  success      Boolean
+  statusCode   Int?
+  responseBody String?
+  error        String?
+  deliveredAt  DateTime
+  duration     Int      @default(0) // milliseconds
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@map("webhook_deliveries")
+}
+
+model Integration {
+  id        String   @id @default(cuid())
+  type      String // slack, teams, email, api
+  name      String
+  config    String // JSON string with integration-specific configuration
+  events    String // JSON string with array of events to trigger
+  active    Boolean  @default(true)
+  orgId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("integrations")
+}
+
+model DocumentPermission {
+  id         String    @id @default(cuid())
+  documentId String
+  userId     String?
+  role       String? // For role-based permissions
+  permission String // READ, WRITE, DELETE, APPROVE, EXPORT
+  grantedBy  String
+  grantedAt  DateTime  @default(now())
+  expiresAt  DateTime?
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grantor  User     @relation("GrantedPermissions", fields: [grantedBy], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, userId, permission])
+  @@map("document_permissions")
+}
+
+model DocumentAccessLog {
+  id         String   @id @default(cuid())
+  documentId String
+  userId     String
+  action     String // VIEW, DOWNLOAD, EDIT, DELETE, EXPORT, PRINT
+  ipAddress  String?
+  userAgent  String?
+  metadata   String? // JSON string with additional context about the access
+  timestamp  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("document_access_logs")
+}
+
+model DocumentApproval {
+  id         String    @id @default(cuid())
+  documentId String
+  approverId String
+  status     String // PENDING, APPROVED, REJECTED
+  comments   String?
+  signature  String? // Digital signature
+  approvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  approver User     @relation("DocumentApprovals", fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, approverId])
+  @@map("document_approvals")
+}
+
+model ComplianceTemplate {
+  id           String   @id @default(cuid())
+  name         String
+  type         String // SOX, GDPR, HIPAA, ISO27001, etc.
+  requirements String // JSON string with compliance requirements and rules
+  retention    String // JSON string with retention policies
+  orgId        String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("compliance_templates")
+}
+
+// Note: Using string fields instead of enums for SQLite compatibility
+// Valid values are documented in comments above each field
+// Document types: PDD (Process Definition Document), BRD (Business Requirements Document), 
+// PRD (Product Requirements Document), SRS (Software Requirements Specification),
+// FRD (Functional Requirements Document), TRD (Technical Requirements Document)
+// Document statuses: DRAFT, REVIEW, APPROVED, PUBLISHED, ARCHIVED
+// Board types: KANBAN, LIST, PROCESS_FLOW, TIMELINE, SWIMLANES
+// Metrics: cycle_time, lead_time, throughput, bottleneck_score
+// Webhook events: document.created, document.updated, document.deleted, document.published,
+// document.generated, task.created, task.updated, task.completed, task.assigned,
+// project.created, project.updated, board.created, comment.created, webhook.test
+// Integration types: slack, teams, email, api

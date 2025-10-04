@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Shortcuts Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .shortcuts-info {
+            background: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .shortcuts-info h3 {
+            margin: 0 0 15px 0;
+            color: #0c4a6e;
+        }
+        
+        .shortcut-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .shortcut-list li {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .shortcut-key {
+            background: #1e293b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            padding-left: 40px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            margin: 0;
+            color: #374151;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            color: #374151;
+        }
+        
+        /* Command palette styles */
+        .command-palette {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 600px;
+            width: 90%;
+            max-height: 400px;
+            overflow: hidden;
+        }
+        
+        .command-search {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            font-size: 18px;
+            outline: none;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .command-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .command-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .command-item:hover, .command-item.selected {
+            background: #f3f4f6;
+        }
+        
+        .command-item:last-child {
+            border-bottom: none;
+        }
+        
+        .command-shortcut {
+            color: #6b7280;
+            font-size: 12px;
+            font-family: monospace;
+        }
+        
+        /* Quick search styles */
+        .quick-search {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 90%;
+            padding: 20px;
+        }
+        
+        .quick-search input {
+            margin-bottom: 15px;
+        }
+        
+        .search-results {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .search-result {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+        
+        .search-result:hover {
+            background: #f3f4f6;
+        }
+        
+        /* Status indicators */
+        .status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1001;
+        }
+        
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Global Shortcuts Test Page</h1>
+            <p>Test page for global keyboard shortcut behavior during input focus</p>
+        </div>
+        
+        <div class="shortcuts-info">
+            <h3>Available Global Shortcuts</h3>
+            <ul class="shortcut-list">
+                <li>
+                    <span>Open Command Palette</span>
+                    <span class="shortcut-key">Cmd/Ctrl + K</span>
+                </li>
+                <li>
+                    <span>Quick Search</span>
+                    <span class="shortcut-key">/</span>
+                </li>
+                <li>
+                    <span>Help Dialog</span>
+                    <span class="shortcut-key">?</span>
+                </li>
+                <li>
+                    <span>Settings</span>
+                    <span class="shortcut-key">Cmd/Ctrl + ,</span>
+                </li>
+                <li>
+                    <span>New Item</span>
+                    <span class="shortcut-key">Cmd/Ctrl + N</span>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Search Section -->
+        <div class="form-section">
+            <h3>Search Input</h3>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    class="search-input"
+                    placeholder="Type to search... (shortcuts should be blocked while typing here)"
+                >
+            </div>
+        </div>
+        
+        <!-- Form Section -->
+        <div class="form-section">
+            <h3>Form Inputs</h3>
+            <form id="test-form">
+                <div class="form-group">
+                    <label for="title-input">Title</label>
+                    <input 
+                        type="text" 
+                        id="title-input" 
+                        name="title" 
+                        placeholder="Enter title (shortcuts should be blocked while typing)"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="description-textarea">Description</label>
+                    <textarea 
+                        id="description-textarea" 
+                        name="description" 
+                        placeholder="Enter description (shortcuts should be blocked while typing)"
+                        rows="4"
+                    ></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category-select">Category</label>
+                    <select id="category-select" name="category">
+                        <option value="">Select category</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="project">Project</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tags-input">Tags</label>
+                    <input 
+                        type="text" 
+                        id="tags-input" 
+                        name="tags" 
+                        placeholder="Enter tags separated by commas"
+                    >
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Submit</button>
+                    <button type="button" class="btn-secondary" onclick="clearForm()">Clear</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Contenteditable Section -->
+        <div class="form-section">
+            <h3>Contenteditable Element</h3>
+            <div 
+                id="contenteditable-div"
+                contenteditable="true"
+                style="border: 2px solid #d1d5db; border-radius: 6px; padding: 12px; min-height: 100px; outline: none;"
+                data-placeholder="Click here and type... (shortcuts should be blocked while typing)"
+            ></div>
+        </div>
+        
+        <!-- Test Buttons -->
+        <div class="form-section">
+            <h3>Manual Shortcut Testing</h3>
+            <p>Click these buttons to manually trigger shortcuts (should work when not typing in inputs):</p>
+            <div class="button-group">
+                <button type="button" class="btn-secondary" onclick="openCommandPalette()">Open Command Palette</button>
+                <button type="button" class="btn-secondary" onclick="openQuickSearch()">Open Quick Search</button>
+                <button type="button" class="btn-secondary" onclick="openHelpDialog()">Open Help</button>
+                <button type="button" class="btn-secondary" onclick="openSettings()">Open Settings</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Command Palette Modal -->
+    <div id="command-palette-modal" class="modal">
+        <div class="command-palette">
+            <input 
+                type="text" 
+                id="command-search" 
+                class="command-search" 
+                placeholder="Type a command..."
+                autocomplete="off"
+            >
+            <div class="command-list">
+                <div class="command-item" data-command="new-project">
+                    <span>New Project</span>
+                    <span class="command-shortcut">Ctrl+Shift+N</span>
+                </div>
+                <div class="command-item" data-command="new-task">
+                    <span>New Task</span>
+                    <span class="command-shortcut">Ctrl+T</span>
+                </div>
+                <div class="command-item" data-command="search">
+                    <span>Search</span>
+                    <span class="command-shortcut">Ctrl+F</span>
+                </div>
+                <div class="command-item" data-command="settings">
+                    <span>Settings</span>
+                    <span class="command-shortcut">Ctrl+,</span>
+                </div>
+                <div class="command-item" data-command="help">
+                    <span>Help</span>
+                    <span class="command-shortcut">?</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Search Modal -->
+    <div id="quick-search-modal" class="modal">
+        <div class="quick-search">
+            <input 
+                type="text" 
+                id="quick-search-input" 
+                placeholder="Quick search..."
+                autocomplete="off"
+            >
+            <div class="search-results">
+                <div class="search-result">Project Alpha</div>
+                <div class="search-result">Task Beta</div>
+                <div class="search-result">Document Gamma</div>
+                <div class="search-result">User Delta</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Dialog Modal -->
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Help & Shortcuts</h2>
+                <button class="close-btn" onclick="closeModal('help-modal')">&times;</button>
+            </div>
+            <div>
+                <h4>Keyboard Shortcuts</h4>
+                <ul>
+                    <li><strong>Cmd/Ctrl + K:</strong> Open command palette</li>
+                    <li><strong>/:</strong> Quick search</li>
+                    <li><strong>?:</strong> Show this help dialog</li>
+                    <li><strong>Cmd/Ctrl + ,:</strong> Open settings</li>
+                    <li><strong>Cmd/Ctrl + N:</strong> Create new item</li>
+                </ul>
+                
+                <h4>Focus Behavior</h4>
+                <p>When typing in input fields, textareas, or contenteditable elements, global shortcuts should be blocked to prevent interrupting your typing flow.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Settings</h2>
+                <button class="close-btn" onclick="closeModal('settings-modal')">&times;</button>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label for="theme-select">Theme</label>
+                    <select id="theme-select">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="auto">Auto</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notifications-checkbox">
+                        <input type="checkbox" id="notifications-checkbox" checked>
+                        Enable notifications
+                    </label>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn-primary" onclick="saveSettings()">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('settings-modal')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Utility function to check if user is typing in an input context
+        function isTypingContext(element) {
+            if (!element) return false;
+            
+            const tagName = element.tagName.toLowerCase();
+            
+            // Check for input elements (but not select elements)
+            if (tagName === 'input' || tagName === 'textarea') {
+                return true;
+            }
+            
+            // Select elements should NOT block shortcuts
+            if (tagName === 'select') {
+                return false;
+            }
+            
+            // Check for contenteditable elements
+            if (element.contentEditable === 'true') {
+                return true;
+            }
+            
+            // Check if element is within a contenteditable parent
+            return !!element.closest('[contenteditable="true"]');
+        }
+        
+        // Global keyboard event handler
+        document.addEventListener('keydown', function(event) {
+            const target = event.target;
+            const key = event.key.toLowerCase();
+            const ctrlOrCmd = event.ctrlKey || event.metaKey;
+            
+            // Check if user is typing in an input context
+            if (isTypingContext(target)) {
+                // Block global shortcuts when typing - prevent default for shortcut keys
+                if (ctrlOrCmd && key === 'k') {
+                    event.preventDefault();
+                    return;
+                }
+                
+                if (key === '/' && !event.shiftKey) {
+                    // Don't prevent default for forward slash in inputs - it's valid text
+                    return;
+                }
+                
+                if (key === '?' && event.shiftKey) {
+                    // Don't prevent default for question mark in inputs - it's valid text
+                    return;
+                }
+                
+                if (ctrlOrCmd && key === ',') {
+                    event.preventDefault();
+                    return;
+                }
+                
+                if (ctrlOrCmd && key === 'n') {
+                    event.preventDefault();
+                    return;
+                }
+                
+                // Allow normal typing for other keys
+                return;
+            }
+            
+            // Handle global shortcuts only when not typing
+            if (ctrlOrCmd && key === 'k') {
+                event.preventDefault();
+                openCommandPalette();
+                showStatus('Command palette opened', 'info');
+                return;
+            }
+            
+            if (key === '/' && !event.shiftKey) {
+                event.preventDefault();
+                openQuickSearch();
+                showStatus('Quick search opened', 'info');
+                return;
+            }
+            
+            if (key === '?' && event.shiftKey) {
+                event.preventDefault();
+                openHelpDialog();
+                showStatus('Help dialog opened', 'info');
+                return;
+            }
+            
+            if (ctrlOrCmd && key === ',') {
+                event.preventDefault();
+                openSettings();
+                showStatus('Settings opened', 'info');
+                return;
+            }
+            
+            if (ctrlOrCmd && key === 'n') {
+                event.preventDefault();
+                showStatus('New item shortcut triggered', 'success');
+                return;
+            }
+            
+            // Handle Escape key to close modals (always allow this)
+            if (key === 'escape') {
+                event.preventDefault();
+                closeAllModals();
+                return;
+            }
+        });
+        
+        // Modal management functions
+        function openCommandPalette() {
+            closeAllModals();
+            const modal = document.getElementById('command-palette-modal');
+            modal.classList.add('show');
+            
+            // Focus the search input
+            setTimeout(() => {
+                document.getElementById('command-search').focus();
+            }, 100);
+        }
+        
+        function openQuickSearch() {
+            closeAllModals();
+            const modal = document.getElementById('quick-search-modal');
+            modal.classList.add('show');
+            
+            // Focus the search input
+            setTimeout(() => {
+                document.getElementById('quick-search-input').focus();
+            }, 100);
+        }
+        
+        function openHelpDialog() {
+            closeAllModals();
+            const modal = document.getElementById('help-modal');
+            modal.classList.add('show');
+        }
+        
+        function openSettings() {
+            closeAllModals();
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('show');
+        }
+        
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+        }
+        
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('show');
+            });
+        }
+        
+        // Click outside to close modals
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeAllModals();
+            }
+        });
+        
+        // Command palette functionality
+        document.getElementById('command-search').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const items = document.querySelectorAll('.command-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Command item selection
+        document.querySelectorAll('.command-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const command = this.dataset.command;
+                showStatus(`Executed command: ${command}`, 'success');
+                closeAllModals();
+            });
+        });
+        
+        // Quick search functionality
+        document.getElementById('quick-search-input').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const results = document.querySelectorAll('.search-result');
+            
+            results.forEach(result => {
+                const text = result.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    result.style.display = 'block';
+                } else {
+                    result.style.display = 'none';
+                }
+            });
+        });
+        
+        // Search result selection
+        document.querySelectorAll('.search-result').forEach(result => {
+            result.addEventListener('click', function() {
+                showStatus(`Selected: ${this.textContent}`, 'success');
+                closeAllModals();
+            });
+        });
+        
+        // Form handling
+        document.getElementById('test-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            showStatus('Form submitted successfully', 'success');
+        });
+        
+        function clearForm() {
+            document.getElementById('test-form').reset();
+            document.getElementById('contenteditable-div').innerHTML = '';
+            showStatus('Form cleared', 'info');
+        }
+        
+        function saveSettings() {
+            showStatus('Settings saved', 'success');
+            closeModal('settings-modal');
+        }
+        
+        // Status notification system
+        function showStatus(message, type = 'info') {
+            // Remove existing status
+            const existingStatus = document.querySelector('.status');
+            if (existingStatus) {
+                existingStatus.remove();
+            }
+            
+            // Create new status
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            document.body.appendChild(status);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (status.parentNode) {
+                    status.remove();
+                }
+            }, 3000);
+        }
+        
+        // Contenteditable placeholder handling
+        const contentEditableDiv = document.getElementById('contenteditable-div');
+        
+        contentEditableDiv.addEventListener('focus', function() {
+            if (this.textContent === '') {
+                this.style.color = '#000';
+            }
+        });
+        
+        contentEditableDiv.addEventListener('blur', function() {
+            if (this.textContent === '') {
+                this.style.color = '#9ca3af';
+            }
+        });
+        
+        contentEditableDiv.addEventListener('input', function() {
+            if (this.textContent === '') {
+                this.style.color = '#9ca3af';
+            } else {
+                this.style.color = '#000';
+            }
+        });
+        
+        // Initialize contenteditable placeholder
+        if (contentEditableDiv.textContent === '') {
+            contentEditableDiv.style.color = '#9ca3af';
+            contentEditableDiv.textContent = contentEditableDiv.dataset.placeholder;
+        }
+        
+        contentEditableDiv.addEventListener('focus', function() {
+            if (this.textContent === this.dataset.placeholder) {
+                this.textContent = '';
+                this.style.color = '#000';
+            }
+        });
+        
+        contentEditableDiv.addEventListener('blur', function() {
+            if (this.textContent === '') {
+                this.textContent = this.dataset.placeholder;
+                this.style.color = '#9ca3af';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database for development
+  postgres:
+    image: postgres:15-alpine
+    container_name: autobotz-pm-postgres-dev
+    environment:
+      POSTGRES_DB: autobotz_pm_dev
+      POSTGRES_USER: autobotz_pm
+      POSTGRES_PASSWORD: dev_password_change_in_production
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autobotz_pm -d autobotz_pm_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - autobotz-network
+
+  # API service with hot reloading
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.dev
+    container_name: autobotz-pm-api-dev
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://autobotz_pm:dev_password_change_in_production@postgres:5432/autobotz_pm_dev
+      JWT_SECRET: dev_jwt_secret_change_in_production
+      ENABLE_AI: "0"
+      UPLOAD_DIR: /app/data/storage
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - api_uploads:/app/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: npm run dev:api
+    networks:
+      - autobotz-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Web service with hot reloading
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile.dev
+    container_name: autobotz-pm-web-dev
+    environment:
+      NODE_ENV: development
+      VITE_API_URL: http://localhost:3000
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/web/node_modules
+    command: npm run dev:web
+    networks:
+      - autobotz-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+  api_uploads:
+    driver: local
+
+networks:
+  autobotz-network:
+    driver: bridge

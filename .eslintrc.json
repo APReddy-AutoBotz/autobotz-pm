@@ -1,0 +1,108 @@
+{
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2022": true,
+    "node": true
+  },
+  "extends": [
+    "eslint:recommended",
+    "prettier"
+  ],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "plugins": ["@typescript-eslint"],
+  "rules": {
+    "no-console": "off",
+    "prefer-const": "error",
+    "no-var": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "extends": [
+        "plugin:@typescript-eslint/recommended"
+      ],
+      "plugins": ["@typescript-eslint"],
+      "rules": {
+        "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+        "@typescript-eslint/no-explicit-any": "warn",
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "ImportDeclaration[source.value=/types(\\.js)?$/] :not(ImportClause[type=ImportClause] > ImportSpecifier[importKind=type])",
+            "message": "Use `import type { ... } from './types'` so types are erased at runtime."
+          },
+          {
+            "selector": "ImportDeclaration[source.value=/@autobotz-pm\\/types/]:not(:has(ImportClause[type=ImportClause] > ImportSpecifier[importKind=type]))",
+            "message": "Use `import type { ... } from '@autobotz-pm/types'`."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/**/*.{ts,tsx}"],
+      "extends": [
+        "plugin:react/recommended",
+        "plugin:react-hooks/recommended",
+        "plugin:jsx-a11y/recommended"
+      ],
+      "plugins": ["react", "react-hooks", "jsx-a11y"],
+      "settings": {
+        "react": {
+          "version": "detect"
+        }
+      },
+      "rules": {
+        "react/react-in-jsx-scope": "off",
+        "react/prop-types": "off",
+        "react-hooks/rules-of-hooks": "error",
+        "jsx-a11y/no-autofocus": "error",
+        "jsx-a11y/click-events-have-key-events": "warn",
+        "jsx-a11y/no-static-element-interactions": "warn",
+        "jsx-a11y/label-has-associated-control": "warn",
+        "jsx-a11y/anchor-is-valid": "warn",
+        "jsx-a11y/no-redundant-roles": "warn",
+        "jsx-a11y/no-noninteractive-element-interactions": "warn",
+        "react/no-unescaped-entities": "warn",
+        "react/jsx-no-undef": "warn",
+        "react/display-name": "warn",
+        "no-restricted-syntax": [
+          "warn",
+          {
+            "selector": "JSXAttribute[name.name='key'][value.expression.name='index']",
+            "message": "Avoid using array index as key prop on input elements. Use stable, unique identifiers instead."
+          },
+          {
+            "selector": "JSXAttribute[name.name='value'] > JSXExpressionContainer > Identifier[name=/^(.*Object.*|.*object.*)$/]",
+            "message": "Input value must be a string, not an object. Use SafeInput component or convert to string."
+          },
+          {
+            "selector": "JSXAttribute[name.name='onChange'] > JSXExpressionContainer > ArrowFunctionExpression > CallExpression[callee.name=/^set/] > Identifier[name='e']:not([name='e.target.value']):not([name='e.currentTarget.value'])",
+            "message": "Use e.target.value or e.currentTarget.value instead of passing the entire event object."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "tests/**/*", "scripts/**/*", "*.js"],
+      "env": {
+        "jest": true,
+        "node": true
+      },
+      "rules": {
+        "no-console": "off",
+        "@typescript-eslint/no-unused-vars": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "dist/",
+    "node_modules/",
+    "*.config.js",
+    "*.config.ts"
+  ]
+}

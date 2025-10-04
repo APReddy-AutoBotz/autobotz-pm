@@ -1,0 +1,151 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database for production
+  postgres:
+    image: postgres:15-alpine
+    container_name: autobotz-pm-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-autobotz_pm}
+      POSTGRES_USER: ${POSTGRES_USER:-autobotz_pm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-autobotz_pm} -d ${POSTGRES_DB:-autobotz_pm}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - autobotz-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # API service
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: autobotz-pm-api
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-autobotz_pm}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-autobotz_pm}
+      JWT_SECRET: ${JWT_SECRET}
+      ENABLE_AI: ${ENABLE_AI:-0}
+      UPLOAD_DIR: /app/data/storage
+    volumes:
+      - api_uploads:/app/data/storage
+      - ./backups:/app/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - autobotz-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Web service with nginx
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: autobotz-pm-web
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - autobotz-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Reverse proxy (optional, for SSL termination)
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: autobotz-pm-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - nginx_logs:/var/log/nginx
+    depends_on:
+      - web
+      - api
+    restart: unless-stopped
+    networks:
+      - autobotz-network
+    profiles:
+      - proxy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Backup service
+  backup:
+    image: postgres:15-alpine
+    container_name: autobotz-pm-backup
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-autobotz_pm}
+      POSTGRES_USER: ${POSTGRES_USER:-autobotz_pm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - autobotz-network
+    profiles:
+      - backup
+    command: ["/backup.sh"]
+
+volumes:
+  postgres_data:
+    driver: local
+  api_uploads:
+    driver: local
+  nginx_logs:
+    driver: local
+
+networks:
+  autobotz-network:
+    driver: bridge

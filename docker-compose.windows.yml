@@ -1,0 +1,222 @@
+version: '3.8'
+
+# Windows-optimized Docker Compose configuration
+# Handles Windows-specific path mounting and networking
+
+services:
+  # PostgreSQL database for Windows development
+  postgres:
+    image: postgres:15-alpine
+    container_name: autobotz-pm-postgres-windows
+    environment:
+      POSTGRES_DB: autobotz_pm_dev
+      POSTGRES_USER: autobotz_pm
+      POSTGRES_PASSWORD: dev_password_change_in_production
+    ports:
+      - "5432:5432"
+    volumes:
+      # Windows-compatible volume mounting
+      - postgres_data_windows:/var/lib/postgresql/data
+      - type: bind
+        source: ./scripts/init-db.sql
+        target: /docker-entrypoint-initdb.d/init-db.sql
+        read_only: true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autobotz_pm -d autobotz_pm_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - autobotz-network-windows
+    # Windows-specific optimizations
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  # Redis for caching and sessions (Windows-optimized)
+  redis:
+    image: redis:7-alpine
+    container_name: autobotz-pm-redis-windows
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_windows:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - autobotz-network-windows
+    # Windows memory optimization
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  # API service with Windows path handling
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.windows
+      args:
+        NODE_ENV: development
+    container_name: autobotz-pm-api-windows
+    environment:
+      NODE_ENV: development
+      PORT: 3002
+      DATABASE_URL: postgresql://autobotz_pm:dev_password_change_in_production@postgres:5432/autobotz_pm_dev
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev_jwt_secret_change_in_production
+      ENABLE_AI: "0"
+      DEMO_MODE: "true"
+      UPLOAD_DIR: /app/data/storage
+      # Windows-specific environment variables
+      FORCE_COLOR: "1"
+      NODE_OPTIONS: "--max-old-space-size=2048"
+    ports:
+      - "3002:3002"
+    volumes:
+      # Windows-compatible bind mounts
+      - type: bind
+        source: .
+        target: /app
+        consistency: cached
+      - type: volume
+        source: node_modules_api
+        target: /app/node_modules
+      - type: volume
+        source: api_uploads_windows
+        target: /app/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autobotz-network-windows
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    # Windows development optimizations
+    stdin_open: true
+    tty: true
+
+  # Web service with Windows optimizations
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile.windows
+      args:
+        NODE_ENV: development
+    container_name: autobotz-pm-web-windows
+    environment:
+      NODE_ENV: development
+      VITE_API_BASE: /api
+      VITE_API_TARGET: http://api:3002
+      VITE_DEMO_MODE: "true"
+      # Windows-specific Vite optimizations
+      VITE_FORCE_COLOR: "1"
+      CHOKIDAR_USEPOLLING: "false"
+      WATCHPACK_POLLING: "false"
+    ports:
+      - "5179:5179"
+    volumes:
+      # Windows-compatible bind mounts with optimizations
+      - type: bind
+        source: .
+        target: /app
+        consistency: cached
+      - type: volume
+        source: node_modules_web
+        target: /app/node_modules
+      - type: volume
+        source: node_modules_web_app
+        target: /app/apps/web/node_modules
+    depends_on:
+      - api
+    networks:
+      - autobotz-network-windows
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5179"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    # Windows development optimizations
+    stdin_open: true
+    tty: true
+
+  # Windows-specific development tools
+  adminer:
+    image: adminer:latest
+    container_name: autobotz-pm-adminer-windows
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: pepa-linha
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autobotz-network-windows
+    profiles:
+      - tools
+
+  # Redis Commander for Redis management
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: autobotz-pm-redis-commander-windows
+    ports:
+      - "8081:8081"
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - autobotz-network-windows
+    profiles:
+      - tools
+
+# Windows-optimized volumes
+volumes:
+  postgres_data_windows:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/postgres-windows
+  redis_data_windows:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/redis-windows
+  api_uploads_windows:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/uploads-windows
+  # Node modules volumes for better Windows performance
+  node_modules_api:
+    driver: local
+  node_modules_web:
+    driver: local
+  node_modules_web_app:
+    driver: local
+
+# Windows-optimized network
+networks:
+  autobotz-network-windows:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: autobotz-br-win
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

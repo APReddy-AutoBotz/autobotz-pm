@@ -1,0 +1,36 @@
+{
+  "name": "@autobotz-pm/db",
+  "version": "1.0.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "generate": "prisma generate",
+    "push": "prisma db push",
+    "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:reset": "prisma migrate reset",
+    "studio": "prisma studio",
+    "seed": "tsx scripts/seed.ts",
+    "setup": "tsx scripts/setup.ts",
+    "migrate:run": "tsx scripts/migrate.ts",
+    "configure": "tsx scripts/configure-schema.ts",
+    "test:connection": "tsx scripts/test-connection.ts",
+    "verify": "tsx scripts/verify-setup.ts",
+    "test": "vitest",
+    "test:run": "vitest --run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist node_modules"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.1.1"
+  },
+  "devDependencies": {
+    "prisma": "^5.1.1",
+    "tsx": "^3.12.7",
+    "@types/node": "^20.4.5",
+    "argon2": "^0.31.0",
+    "dotenv": "^16.3.1",
+    "vitest": "^0.34.1"
+  }
+}

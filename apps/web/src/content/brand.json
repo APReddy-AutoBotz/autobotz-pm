@@ -1,0 +1,44 @@
+{
+  "APP_NAME": "AutoBotZ PM",
+  "COMPANY_NAME": "AutoBotZ",
+  "TAGLINE": "Project management that speaks BA, ships like Dev, and scales like IT.",
+  "DESCRIPTION": "Enterprise-grade project management platform designed for modern teams",
+  "VERSION": "2.0.0",
+  "BRAND_COLORS": {
+    "primary": "#0B2447",
+    "elevated": "#132E57", 
+    "surface": "#0F172A",
+    "accent": "#FDB515",
+    "paper": "#F8FAFC",
+    "gray": "#6B7280"
+  },
+  "STATE_COLORS": {
+    "success": "#10B981",
+    "warn": "#F59E0B", 
+    "danger": "#EF4444"
+  },
+  "TYPOGRAPHY": {
+    "fontFamily": "Inter",
+    "weights": {
+      "normal": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "extrabold": 800
+    }
+  },
+  "CONTACT": {
+    "email": "support@autobotz.com",
+    "website": "https://autobotz.com",
+    "documentation": "https://docs.autobotz.com"
+  },
+  "FEATURES": {
+    "tagline": "Enterprise-grade project management",
+    "highlights": [
+      "Unified design system",
+      "Keyboard-first navigation", 
+      "Enterprise security",
+      "Real-time collaboration"
+    ]
+  }
+}

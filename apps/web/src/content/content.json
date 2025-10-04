@@ -1,0 +1,162 @@
+{
+  "navigation": {
+    "logo": "AutoBotZ PM",
+    "links": [
+      { "label": "Product", "href": "#features" },
+      { "label": "Features", "href": "#features" },
+      { "label": "Security", "href": "#security" },
+      { "label": "Pricing", "href": "#pricing" },
+      { "label": "About", "href": "#security" },
+      { "label": "Contact", "href": "#contact" }
+    ],
+    "cta": "Get a Demo"
+  },
+  "hero": {
+    "headline": "Project management that speaks BA, ships like Dev, and scales like IT.",
+    "subheadline": "AutoBotZ PM unifies tasks, documents, and process flows—then drafts BRDs, PDDs, and PRDs on demand. Self-hosted, enterprise-ready, and obsessively fast.",
+    "primaryCta": "Get a Demo",
+    "secondaryCta": "See Live Tour"
+  },
+  "valuePillars": [
+    {
+      "title": "Delivery, minus the drag",
+      "description": "Kanban + list views, bulk edit, imports, saved filters, instant search.",
+      "icon": "rocket"
+    },
+    {
+      "title": "Docify, built-in",
+      "description": "Turn notes into BRD/PDD/PRD with hybrid AI—cached, capped, and editable.",
+      "icon": "document"
+    },
+    {
+      "title": "Flows that clarify",
+      "description": "One-click As-Is/To-Be diagrams (Mermaid/BPMN export) embedded into your docs.",
+      "icon": "flow"
+    },
+    {
+      "title": "From insight to audit",
+      "description": "Traceability matrix, role mapping (RACI), audit export, and clean reports.",
+      "icon": "analytics"
+    }
+  ],
+  "howItWorks": {
+    "title": "How It Works",
+    "steps": [
+      {
+        "title": "Import what you have",
+        "description": "Trello/Jira CSV, spreadsheets, or start from templates.",
+        "number": "01"
+      },
+      {
+        "title": "Draft in minutes",
+        "description": "Generate structured docs and flows; refine sections, not whole files.",
+        "number": "02"
+      },
+      {
+        "title": "Govern with confidence",
+        "description": "Org-scoped access, backups, and a rollback-ready release flow.",
+        "number": "03"
+      }
+    ]
+  },
+  "security": {
+    "title": "Security & Deploy",
+    "features": [
+      {
+        "title": "Self-hosted by design",
+        "description": "Docker or single binary; bring your own domain."
+      },
+      {
+        "title": "Own your data",
+        "description": "Export everything (CSV/JSON/BPMN/Markdown)."
+      },
+      {
+        "title": "Operational safeguards",
+        "description": "Backups, restore runbook, health checks, audit trails."
+      }
+    ]
+  },
+  "pricing": {
+    "title": "Pricing",
+    "plans": [
+      {
+        "name": "Community",
+        "price": "Free",
+        "description": "Perfect for small teams getting started",
+        "features": [
+          "1 organization",
+          "3 projects",
+          "10 users",
+          "AI off"
+        ],
+        "cta": "Get Started",
+        "popular": false
+      },
+      {
+        "name": "Pro",
+        "price": "Self-host",
+        "description": "Full power for growing teams",
+        "features": [
+          "Unlimited projects/users",
+          "Docify & flows",
+          "Brand kit",
+          "Priority fixes"
+        ],
+        "cta": "Contact Sales",
+        "popular": true
+      },
+      {
+        "name": "Enterprise",
+        "price": "Custom",
+        "description": "Enterprise-grade security and support",
+        "features": [
+          "SSO/SCIM roadmap",
+          "Air-gapped updates",
+          "DPA/SLA",
+          "Custom terms"
+        ],
+        "cta": "Contact Sales",
+        "popular": false
+      }
+    ]
+  },
+  "footer": {
+    "company": {
+      "title": "Company",
+      "links": [
+        { "label": "About", "href": "/about" },
+        { "label": "Careers", "href": "/careers" },
+        { "label": "Blog", "href": "/blog" }
+      ]
+    },
+    "product": {
+      "title": "Product",
+      "links": [
+        { "label": "Features", "href": "#features" },
+        { "label": "Security", "href": "#security" },
+        { "label": "Integrations", "href": "/integrations" }
+      ]
+    },
+    "legal": {
+      "title": "Legal",
+      "links": [
+        { "label": "Terms", "href": "/terms" },
+        { "label": "Privacy", "href": "/privacy" },
+        { "label": "DPA", "href": "/dpa" }
+      ]
+    },
+    "support": {
+      "title": "Support",
+      "links": [
+        { "label": "Docs", "href": "/docs" },
+        { "label": "Contact", "href": "#contact" },
+        { "label": "Status", "href": "/status" }
+      ]
+    },
+    "newsletter": {
+      "title": "Stay updated",
+      "placeholder": "Enter your email",
+      "cta": "Subscribe"
+    }
+  }
+}

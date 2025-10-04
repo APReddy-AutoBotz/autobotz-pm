@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Creation Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4f46e5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        
+        .form-section h3 {
+            margin: 0 0 20px 0;
+            color: #374151;
+            font-size: 18px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .multi-field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+        
+        .sidebar {
+            position: fixed;
+            right: -300px;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .sidebar.open {
+            right: 0;
+        }
+        
+        .sidebar h4 {
+            margin: 0 0 15px 0;
+            color: #374151;
+        }
+        
+        .sidebar-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .sidebar-item:hover {
+            background: #f3f4f6;
+        }
+        
+        .toggle-sidebar {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+            z-index: 1001;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .validation-error {
+            color: #dc2626;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .loading button {
+            position: relative;
+        }
+        
+        .loading button::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            margin: auto;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .field-counter {
+            font-size: 12px;
+            color: #6b7280;
+            text-align: right;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Project & Task Creation Forms</h1>
+            <p>Test page for form focus behavior and validation</p>
+        </div>
+        
+        <div class="content">
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab active" data-tab="project">Create Project</button>
+                <button class="tab" data-tab="task">Create Task</button>
+                <button class="tab" data-tab="multi-step">Multi-Step Form</button>
+            </div>
+            
+            <!-- Project Creation Form -->
+            <div id="project-tab" class="tab-content active">
+                <div class="form-section">
+                    <h3>New Project</h3>
+                    <div class="success-message" id="project-success">
+                        Project created successfully!
+                    </div>
+                    
+                    <form id="project-form">
+                        <div class="form-group">
+                            <label for="project-name">Project Name *</label>
+                            <input 
+                                type="text" 
+                                id="project-name" 
+                                name="projectName" 
+                                placeholder="Enter project name"
+                                required
+                            >
+                            <div class="validation-error" id="project-name-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="project-description">Description</label>
+                            <textarea 
+                                id="project-description" 
+                                name="projectDescription" 
+                                placeholder="Enter project description (optional)"
+                                rows="4"
+                            ></textarea>
+                            <div class="field-counter">
+                                <span id="project-desc-count">0</span>/500 characters
+                            </div>
+                        </div>
+                        
+                        <div class="multi-field-row">
+                            <div class="form-group">
+                                <label for="project-owner">Project Owner</label>
+                                <select id="project-owner" name="projectOwner">
+                                    <option value="">Select owner</option>
+                                    <option value="john">John Doe</option>
+                                    <option value="jane">Jane Smith</option>
+                                    <option value="bob">Bob Johnson</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="project-priority">Priority</label>
+                                <select id="project-priority" name="projectPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="multi-field-row">
+                            <div class="form-group">
+                                <label for="project-start-date">Start Date</label>
+                                <input type="date" id="project-start-date" name="projectStartDate">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="project-end-date">End Date</label>
+                                <input type="date" id="project-end-date" name="projectEndDate">
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button type="submit" class="btn-primary">Create Project</button>
+                            <button type="button" class="btn-secondary" onclick="resetForm('project-form')">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Task Creation Form -->
+            <div id="task-tab" class="tab-content">
+                <div class="form-section">
+                    <h3>New Task</h3>
+                    <div class="success-message" id="task-success">
+                        Task created successfully!
+                    </div>
+                    
+                    <form id="task-form">
+                        <div class="form-group">
+                            <label for="task-title">Task Title *</label>
+                            <input 
+                                type="text" 
+                                id="task-title" 
+                                name="taskTitle" 
+                                placeholder="Enter task title"
+                                required
+                            >
+                            <div class="validation-error" id="task-title-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="task-description">Description</label>
+                            <textarea 
+                                id="task-description" 
+                                name="taskDescription" 
+                                placeholder="Enter task description"
+                                rows="5"
+                            ></textarea>
+                            <div class="field-counter">
+                                <span id="task-desc-count">0</span>/1000 characters
+                            </div>
+                        </div>
+                        
+                        <div class="multi-field-row">
+                            <div class="form-group">
+                                <label for="task-project">Project</label>
+                                <select id="task-project" name="taskProject">
+                                    <option value="">Select project</option>
+                                    <option value="project1">Website Redesign</option>
+                                    <option value="project2">Mobile App</option>
+                                    <option value="project3">API Integration</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="task-assignee">Assignee</label>
+                                <select id="task-assignee" name="taskAssignee">
+                                    <option value="">Unassigned</option>
+                                    <option value="john">John Doe</option>
+                                    <option value="jane">Jane Smith</option>
+                                    <option value="bob">Bob Johnson</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="multi-field-row">
+                            <div class="form-group">
+                                <label for="task-priority">Priority</label>
+                                <select id="task-priority" name="taskPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="task-due-date">Due Date</label>
+                                <input type="date" id="task-due-date" name="taskDueDate">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="task-tags">Tags</label>
+                            <input 
+                                type="text" 
+                                id="task-tags" 
+                                name="taskTags" 
+                                placeholder="Enter tags separated by commas"
+                            >
+                        </div>
+                        
+                        <div class="button-group">
+                            <button type="submit" class="btn-primary">Create Task</button>
+                            <button type="button" class="btn-secondary" onclick="resetForm('task-form')">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Multi-Step Form -->
+            <div id="multi-step-tab" class="tab-content">
+                <div class="form-section">
+                    <h3>Multi-Step Project Setup</h3>
+                    <div class="success-message" id="multi-step-success">
+                        Multi-step form completed successfully!
+                    </div>
+                    
+                    <form id="multi-step-form">
+                        <!-- Step indicators -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                            <div class="step-indicator active" data-step="1">1. Basic Info</div>
+                            <div class="step-indicator" data-step="2">2. Team Setup</div>
+                            <div class="step-indicator" data-step="3">3. Configuration</div>
+                        </div>
+                        
+                        <!-- Step 1: Basic Info -->
+                        <div class="form-step active" data-step="1">
+                            <div class="form-group">
+                                <label for="ms-project-name">Project Name *</label>
+                                <input 
+                                    type="text" 
+                                    id="ms-project-name" 
+                                    name="msProjectName" 
+                                    placeholder="Enter project name"
+                                    required
+                                >
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ms-project-type">Project Type</label>
+                                <select id="ms-project-type" name="msProjectType">
+                                    <option value="web">Web Application</option>
+                                    <option value="mobile">Mobile App</option>
+                                    <option value="api">API Service</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ms-description">Project Description</label>
+                                <textarea 
+                                    id="ms-description" 
+                                    name="msDescription" 
+                                    placeholder="Describe your project"
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Team Setup -->
+                        <div class="form-step" data-step="2">
+                            <div class="form-group">
+                                <label for="ms-team-lead">Team Lead</label>
+                                <select id="ms-team-lead" name="msTeamLead">
+                                    <option value="">Select team lead</option>
+                                    <option value="john">John Doe</option>
+                                    <option value="jane">Jane Smith</option>
+                                    <option value="bob">Bob Johnson</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ms-team-size">Team Size</label>
+                                <input 
+                                    type="number" 
+                                    id="ms-team-size" 
+                                    name="msTeamSize" 
+                                    min="1" 
+                                    max="50" 
+                                    value="5"
+                                >
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ms-team-members">Team Members</label>
+                                <textarea 
+                                    id="ms-team-members" 
+                                    name="msTeamMembers" 
+                                    placeholder="Enter team member emails, one per line"
+                                    rows="5"
+                                ></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Configuration -->
+                        <div class="form-step" data-step="3">
+                            <div class="multi-field-row">
+                                <div class="form-group">
+                                    <label for="ms-start-date">Start Date</label>
+                                    <input type="date" id="ms-start-date" name="msStartDate">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="ms-deadline">Deadline</label>
+                                    <input type="date" id="ms-deadline" name="msDeadline">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ms-budget">Budget</label>
+                                <input 
+                                    type="number" 
+                                    id="ms-budget" 
+                                    name="msBudget" 
+                                    placeholder="Enter budget amount"
+                                    step="0.01"
+                                >
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ms-notes">Additional Notes</label>
+                                <textarea 
+                                    id="ms-notes" 
+                                    name="msNotes" 
+                                    placeholder="Any additional information"
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button type="button" class="btn-secondary" id="prev-step" style="display: none;">Previous</button>
+                            <button type="button" class="btn-primary" id="next-step">Next</button>
+                            <button type="submit" class="btn-primary" id="submit-multi-step" style="display: none;">Create Project</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar for UI element toggling -->
+    <button class="toggle-sidebar btn-secondary" onclick="toggleSidebar()">Toggle Panel</button>
+    <div class="sidebar" id="sidebar">
+        <h4>UI Elements</h4>
+        <div class="sidebar-item" onclick="toggleValidation()">Toggle Validation</div>
+        <div class="sidebar-item" onclick="toggleLoading()">Toggle Loading</div>
+        <div class="sidebar-item" onclick="addDynamicField()">Add Dynamic Field</div>
+        <div class="sidebar-item" onclick="triggerRerender()">Trigger Re-render</div>
+        <div class="sidebar-item" onclick="showNotification()">Show Notification</div>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        let validationEnabled = true;
+        let isLoading = false;
+        
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabName = this.dataset.tab;
+                
+                // Update tab buttons
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabName + '-tab').classList.add('active');
+            });
+        });
+        
+        // Character counters
+        function setupCharacterCounter(textareaId, counterId, maxLength) {
+            const textarea = document.getElementById(textareaId);
+            const counter = document.getElementById(counterId);
+            
+            textarea.addEventListener('input', function() {
+                const length = this.value.length;
+                counter.textContent = length;
+                
+                if (length > maxLength) {
+                    counter.style.color = '#dc2626';
+                } else {
+                    counter.style.color = '#6b7280';
+                }
+            });
+        }
+        
+        setupCharacterCounter('project-description', 'project-desc-count', 500);
+        setupCharacterCounter('task-description', 'task-desc-count', 1000);
+        
+        // Form validation
+        function validateForm(formId) {
+            if (!validationEnabled) return true;
+            
+            const form = document.getElementById(formId);
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+            
+            // Clear previous errors
+            form.querySelectorAll('.validation-error').forEach(error => {
+                error.textContent = '';
+            });
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    const errorElement = document.getElementById(field.id + '-error');
+                    if (errorElement) {
+                        errorElement.textContent = 'This field is required';
+                    }
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+        
+        // Form submissions
+        document.getElementById('project-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm('project-form')) return;
+            
+            simulateSubmission('project-success', this);
+        });
+        
+        document.getElementById('task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm('task-form')) return;
+            
+            simulateSubmission('task-success', this);
+        });
+        
+        document.getElementById('multi-step-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm('multi-step-form')) return;
+            
+            simulateSubmission('multi-step-success', this);
+        });
+        
+        function simulateSubmission(successId, form) {
+            if (isLoading) return;
+            
+            isLoading = true;
+            form.classList.add('loading');
+            
+            setTimeout(() => {
+                document.getElementById(successId).style.display = 'block';
+                form.classList.remove('loading');
+                isLoading = false;
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    document.getElementById(successId).style.display = 'none';
+                }, 3000);
+            }, 1500);
+        }
+        
+        // Multi-step form navigation
+        document.getElementById('next-step').addEventListener('click', function() {
+            if (currentStep < 3) {
+                // Validate current step
+                const currentStepElement = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+                const requiredFields = currentStepElement.querySelectorAll('[required]');
+                let isValid = true;
+                
+                if (validationEnabled) {
+                    requiredFields.forEach(field => {
+                        if (!field.value.trim()) {
+                            field.style.borderColor = '#dc2626';
+                            isValid = false;
+                        } else {
+                            field.style.borderColor = '#d1d5db';
+                        }
+                    });
+                }
+                
+                if (!isValid) return;
+                
+                currentStep++;
+                updateMultiStepForm();
+            }
+        });
+        
+        document.getElementById('prev-step').addEventListener('click', function() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateMultiStepForm();
+            }
+        });
+        
+        function updateMultiStepForm() {
+            // Update step indicators
+            document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                if (index + 1 <= currentStep) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+            
+            // Update form steps
+            document.querySelectorAll('.form-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+            
+            // Update buttons
+            const prevBtn = document.getElementById('prev-step');
+            const nextBtn = document.getElementById('next-step');
+            const submitBtn = document.getElementById('submit-multi-step');
+            
+            prevBtn.style.display = currentStep > 1 ? 'inline-block' : 'none';
+            nextBtn.style.display = currentStep < 3 ? 'inline-block' : 'none';
+            submitBtn.style.display = currentStep === 3 ? 'inline-block' : 'none';
+        }
+        
+        // Utility functions
+        function resetForm(formId) {
+            document.getElementById(formId).reset();
+            document.querySelectorAll('.validation-error').forEach(error => {
+                error.textContent = '';
+            });
+            
+            if (formId === 'multi-step-form') {
+                currentStep = 1;
+                updateMultiStepForm();
+            }
+        }
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        
+        function toggleValidation() {
+            validationEnabled = !validationEnabled;
+            console.log('Validation enabled:', validationEnabled);
+        }
+        
+        function toggleLoading() {
+            isLoading = !isLoading;
+            document.querySelectorAll('form').forEach(form => {
+                if (isLoading) {
+                    form.classList.add('loading');
+                } else {
+                    form.classList.remove('loading');
+                }
+            });
+        }
+        
+        function addDynamicField() {
+            const activeTab = document.querySelector('.tab-content.active');
+            const form = activeTab.querySelector('form');
+            
+            const newField = document.createElement('div');
+            newField.className = 'form-group';
+            newField.innerHTML = `
+                <label for="dynamic-field-${Date.now()}">Dynamic Field</label>
+                <input type="text" id="dynamic-field-${Date.now()}" placeholder="Dynamic field added">
+            `;
+            
+            const buttonGroup = form.querySelector('.button-group');
+            form.insertBefore(newField, buttonGroup);
+        }
+        
+        function triggerRerender() {
+            // Simulate a component re-render by briefly hiding and showing content
+            const content = document.querySelector('.content');
+            content.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                content.style.opacity = '1';
+            }, 100);
+        }
+        
+        function showNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4f46e5;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = 'Notification triggered!';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Add CSS for animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); }
+                to { transform: translateX(0); }
+            }
+            
+            .step-indicator {
+                padding: 8px 16px;
+                background: #f3f4f6;
+                color: #6b7280;
+                border-radius: 20px;
+                font-size: 14px;
+                font-weight: 500;
+                transition: all 0.2s;
+            }
+            
+            .step-indicator.active {
+                background: #4f46e5;
+                color: white;
+            }
+            
+            .form-step {
+                display: none;
+            }
+            
+            .form-step.active {
+                display: block;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Initialize multi-step form
+        updateMultiStepForm();
+        
+        // Add focus debugging
+        document.addEventListener('focusin', function(e) {
+            console.log('Focus gained:', e.target.id || e.target.tagName, e.target);
+        });
+        
+        document.addEventListener('focusout', function(e) {
+            console.log('Focus lost:', e.target.id || e.target.tagName, e.target);
+        });
+    </script>
+</body>
+</html>

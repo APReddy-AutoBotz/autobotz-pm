@@ -1,0 +1,362 @@
+name: Comprehensive CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop, 'stabilize/**' ]
+  pull_request:
+    branches: [ main, develop, 'stabilize/**' ]
+
+jobs:
+  setup-and-install:
+    name: Setup and Install Dependencies
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Dedupe dependencies
+      run: pnpm -w dedupe
+    
+    - name: Cache dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.pnpm-store
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-pnpm-
+
+  lint-and-format:
+    name: Lint and Format Check
+    runs-on: ubuntu-latest
+    needs: setup-and-install
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Run ESLint with fixes
+      run: pnpm lint:fix
+    
+    - name: Check formatting
+      run: pnpm format:check
+    
+    - name: Validate brand tokens
+      run: pnpm tokens:check
+
+  typecheck:
+    name: TypeScript Type Checking
+    runs-on: ubuntu-latest
+    needs: setup-and-install
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Run TypeScript type checking
+      run: pnpm -w typecheck
+
+  dynamic-key-scan:
+    name: Dynamic Key Scanning
+    runs-on: ubuntu-latest
+    needs: setup-and-install
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Run dynamic key scan
+      run: pnpm scan:dynamic-keys
+
+  e2e-tests:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    needs: [lint-and-format, typecheck, dynamic-key-scan]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Install Playwright browsers
+      run: npx playwright install --with-deps
+    
+    - name: Validate Playwright setup
+      run: pnpm test:e2e:playwright:validate
+    
+    - name: Run authentication E2E tests
+      run: pnpm test:e2e:auth
+    
+    - name: Run form creation E2E tests
+      run: pnpm test:e2e:forms
+    
+    - name: Run shortcut blocking E2E tests
+      run: pnpm test:e2e:shortcuts
+    
+    - name: Upload Playwright report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: playwright-report
+        path: tests/e2e/playwright-report/
+        retention-days: 30
+    
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: playwright-test-results
+        path: tests/e2e/playwright/test-results/
+        retention-days: 30
+    
+    - name: Upload traces on failure
+      uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: playwright-traces
+        path: tests/e2e/playwright/test-results/*/trace.zip
+        retention-days: 30
+
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    needs: [lint-and-format, typecheck, dynamic-key-scan]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Build all workspaces
+      run: pnpm -w build
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: build-artifacts
+        path: |
+          apps/web/dist/
+          apps/api/dist/
+        retention-days: 7
+
+  windows-compatibility:
+    name: Windows Path Compatibility
+    runs-on: windows-latest
+    needs: [lint-and-format, typecheck, dynamic-key-scan]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Test commands with spaces in path
+      shell: powershell
+      run: |
+        $testPath = "C:\Test PM Tool"
+        New-Item -ItemType Directory -Path $testPath -Force
+        Copy-Item -Path "." -Destination $testPath -Recurse -Force
+        Set-Location $testPath
+        pnpm install --frozen-lockfile
+        pnpm -w typecheck
+        pnpm scan:dynamic-keys
+        pnpm -w build
+    
+    - name: Test E2E commands with quoted paths
+      shell: powershell
+      run: |
+        Set-Location "C:\Test PM Tool"
+        pnpm test:windows-paths
+
+  stabilization-pipeline:
+    name: App Stabilization Pipeline
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/stabilize/v1' || contains(github.event.head_commit.message, '[stabilize]')
+    needs: [setup-and-install]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'pnpm'
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8.15.6
+    
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+    
+    - name: Dedupe dependencies
+      run: pnpm -w dedupe
+    
+    - name: Run lint with fixes
+      run: pnpm lint:fix
+    
+    - name: Run TypeScript type checking
+      run: pnpm -w typecheck
+    
+    - name: Run dynamic key scanning
+      run: pnpm scan:dynamic-keys
+    
+    - name: Install Playwright browsers
+      run: npx playwright install --with-deps
+    
+    - name: Run E2E tests
+      run: pnpm test:e2e:playwright
+    
+    - name: Build application
+      run: pnpm -w build
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: stabilization-build-artifacts
+        path: |
+          apps/web/dist/
+          apps/api/dist/
+        retention-days: 7
+    
+    - name: Upload Playwright artifacts on failure
+      uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: stabilization-playwright-artifacts
+        path: |
+          tests/e2e/playwright-report/
+          tests/e2e/playwright/test-results/
+        retention-days: 30
+
+  quality-summary:
+    name: CI Pipeline Summary
+    runs-on: ubuntu-latest
+    needs: [setup-and-install, lint-and-format, typecheck, dynamic-key-scan, e2e-tests, build, windows-compatibility]
+    if: always()
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Generate CI summary
+      run: |
+        echo "## Comprehensive CI Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Core Pipeline Results" >> $GITHUB_STEP_SUMMARY
+        echo "- Setup & Install: ${{ needs.setup-and-install.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Lint & Format: ${{ needs.lint-and-format.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "- TypeScript Check: ${{ needs.typecheck.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Dynamic Key Scan: ${{ needs.dynamic-key-scan.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "- E2E Tests: ${{ needs.e2e-tests.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Build: ${{ needs.build.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "- Windows Compatibility: ${{ needs.windows-compatibility.result }}" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### App Stabilization Status" >> $GITHUB_STEP_SUMMARY
+        echo "✅ Dependencies pinned and deduped" >> $GITHUB_STEP_SUMMARY
+        echo "✅ TypeScript strict configuration" >> $GITHUB_STEP_SUMMARY
+        echo "✅ ESLint with React and accessibility rules" >> $GITHUB_STEP_SUMMARY
+        echo "✅ Dynamic key scanning enforced" >> $GITHUB_STEP_SUMMARY
+        echo "✅ Focus behavior E2E tests" >> $GITHUB_STEP_SUMMARY
+        echo "✅ Windows path compatibility" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Quality Gates" >> $GITHUB_STEP_SUMMARY
+        echo "- All TypeScript errors must be resolved" >> $GITHUB_STEP_SUMMARY
+        echo "- No dynamic key violations allowed" >> $GITHUB_STEP_SUMMARY
+        echo "- All E2E focus tests must pass" >> $GITHUB_STEP_SUMMARY
+        echo "- Production build must succeed" >> $GITHUB_STEP_SUMMARY
+

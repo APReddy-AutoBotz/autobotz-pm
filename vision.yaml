@@ -1,0 +1,82 @@
+product:
+  name: Boundaryless PM
+  tagline: Lightweight, BA-first project management that you can self-host.
+  principles:
+    - Own your data (export everything)
+    - Simple beats complex (boards, tasks, comments, files first)
+    - AI optional at runtime (no tokens required in production)
+
+tenancy:
+  model: multi-tenant
+  entities:
+    - Organization
+    - User
+    - Project
+    - Board
+    - List
+    - Task
+    - Comment
+    - Attachment
+    - CustomField
+    - CustomValue
+    - AuditLog
+    - ApiToken
+
+features:
+  must_have:
+    - Auth (email+password, JWT)
+    - Projects & Boards (Kanban + List)
+    - Tasks (title, description MD, assignee, due, priority, status)
+    - Subtasks, checklists (basic)
+    - Comments & @mentions (basic)
+    - Attachments (local storage)
+    - Filters + Saved Views
+    - Import (CSV/Trello JSON) & Export (CSV/JSON)
+    - Admin: members & roles, API tokens
+    - Reports: Overdue, This Week, Blocked
+    - Audit log
+  nice_later:
+    - Automations (if X then Y)
+    - SSO
+    - Gantt/Sprint burndown
+
+ai:
+  runtime_optional: true
+  routes:
+    - /ai/spec-to-tasks
+    - /ai/email-to-task
+    - /ai/standup-synth
+  toggle_env: ENABLE_AI
+  outputs_editable: true
+
+stack:
+  frontend: React + Vite + Tailwind
+  backend: Node + Express + TypeScript
+  db: SQLite by default; Postgres via DATABASE_URL later
+  packaging: Docker (docker-compose for local)
+  monorepo: true
+  packages:
+    - db (Prisma)
+    - ui (shared components)
+    - types (shared TS types)
+
+security:
+  auth: JWT (24h expiry)
+  hashing: argon2
+  storage: local disk with signed URLs
+  rls: all queries scoped by orgId
+  backups:
+    sqlite: nightly copy
+    postgres: pg_dump when used
+
+specs_and_docs:
+  generate:
+    - OpenAPI 3.1 for all endpoints
+    - README.md
+    - DEPLOYMENT.md (Windows-friendly)
+    - LICENSE.md (commercial)
+    - seed data script
+  acceptance:
+    - All endpoints must match OpenAPI schemas
+    - All writes produce an audit log entry
+    - AI routes return 501 when ENABLE_AI != "1"
